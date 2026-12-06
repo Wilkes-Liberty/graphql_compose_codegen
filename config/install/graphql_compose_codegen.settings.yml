@@ -7,6 +7,8 @@
 # Fields that live in your shared base TypeScript type and should NOT be
 # repeated in per-bundle generated types. Generic node defaults only —
 # add project-specific common fields in config sync or the admin form.
+# Internals (nid, status, ...) stay hard-skipped; path is listed here so it
+# honors this list like title and body.
 base_type_fields:
   - title
   - path

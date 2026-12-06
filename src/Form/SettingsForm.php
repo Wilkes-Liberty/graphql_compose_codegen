@@ -94,10 +94,11 @@ final class SettingsForm extends ConfigFormBase {
       '#maxlength' => 64,
     ];
 
+    // Internals (nid, status, ...) stay hard-skipped; path is controlled here.
     $form['base_type_fields'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Base type fields'),
-      '#description' => $this->t('Fields that live in your shared base TypeScript type. One per line. Excluded from per-bundle generated types.'),
+      '#description' => $this->t('Fields that live in your shared base TypeScript type. One per line. Excluded from per-bundle generated types. Internals such as nid and status are always skipped; path is controlled here.'),
       '#default_value' => implode("\n", (array) ($config->get('base_type_fields') ?? [])),
       '#rows' => 12,
     ];
