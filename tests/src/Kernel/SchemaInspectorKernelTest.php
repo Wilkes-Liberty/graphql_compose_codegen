@@ -118,7 +118,7 @@ final class SchemaInspectorKernelTest extends KernelTestBase {
   /**
    * Default install config omits path; clearing it from config includes it.
    *
-   * path is no longer in SKIP_BASE_FIELDS, so the textarea is the skip.
+   * Path is no longer in SKIP_BASE_FIELDS, so the textarea is the skip.
    * Drupal's Path module field is computed and collectFields already
    * drops computed fields; a stored path field is the case the control
    * can re-include. nid and status stay hard-skipped either way.
