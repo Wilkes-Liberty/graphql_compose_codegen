@@ -116,6 +116,51 @@ final class SchemaInspectorKernelTest extends KernelTestBase {
   }
 
   /**
+   * Default install config omits path; clearing it from config includes it.
+   *
+   * path is no longer in SKIP_BASE_FIELDS, so the textarea is the skip.
+   * Drupal's Path module field is computed and collectFields already
+   * drops computed fields; a stored path field is the case the control
+   * can re-include. nid and status stay hard-skipped either way.
+   */
+  public function testPathHonorsBaseTypeFieldsConfig(): void {
+    FieldStorageConfig::create([
+      'field_name' => 'path',
+      'entity_type' => 'node',
+      'type' => 'string',
+    ])->save();
+    FieldConfig::create([
+      'field_name' => 'path',
+      'entity_type' => 'node',
+      'bundle' => 'demo',
+    ])->save();
+
+    self::assertSame(
+      ['title', 'path', 'body'],
+      $this->container->get('config.factory')
+        ->get('graphql_compose_codegen.settings')
+        ->get('base_type_fields'),
+    );
+
+    $fields = $this->inspector()->getFieldsFor('node', 'demo');
+    self::assertArrayNotHasKey('path', $fields);
+    self::assertArrayNotHasKey('nid', $fields);
+    self::assertArrayNotHasKey('status', $fields);
+    self::assertArrayHasKey('field_tagline', $fields);
+
+    $this->container->get('config.factory')
+      ->getEditable('graphql_compose_codegen.settings')
+      ->set('base_type_fields', ['title', 'body'])
+      ->save();
+
+    $fields = $this->inspector()->getFieldsFor('node', 'demo');
+    self::assertArrayHasKey('path', $fields);
+    self::assertArrayNotHasKey('nid', $fields);
+    self::assertArrayNotHasKey('status', $fields);
+    self::assertArrayNotHasKey('title', $fields);
+  }
+
+  /**
    * Node fields are filtered by graphql_compose field_config.
    */
   public function testFieldConfigFilteringLimitsNodeFields(): void {
