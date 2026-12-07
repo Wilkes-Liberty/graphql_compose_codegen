@@ -17,13 +17,16 @@ final class SchemaInspector {
 
   /**
    * Drupal-internal base node fields that are never included in output.
+   *
+   * These stay hard-skipped regardless of the base_type_fields textarea.
+   * path is not listed here; it honors that list like title and body.
    */
   private const SKIP_BASE_FIELDS = [
     'nid', 'vid', 'uuid', 'langcode', 'type',
     'uid', 'created', 'changed', 'promote', 'sticky',
     'default_langcode',
     'metatag',
-    'status', 'path',
+    'status',
   ];
 
   /**
