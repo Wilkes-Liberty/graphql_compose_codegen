@@ -327,10 +327,8 @@ final class CodegenCommands extends DrushCommands {
    * Writes artefacts to disk under the given generated directory.
    *
    * Returns written/skipped/failed counts so generate() can print an
-   * honest summary. The old path logged mkdir/write errors and
-   * "Skipped (exists)", then always printed "✓ Scaffold written".
-   * Skips (exists without --overwrite, or unchanged content) are not
-   * failures; mkdir and file_put_contents errors are.
+   * honest summary. Skips (exists without --overwrite, or unchanged
+   * content) are not failures; mkdir and file_put_contents errors are.
    *
    * @param array<string, string> $artefacts
    *   Relative path to artefact content.
