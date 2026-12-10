@@ -9,6 +9,14 @@ This project uses Drupal-style version tags (`1.0.0`, `1.0.1`, etc.).
 
 ## [Unreleased]
 
+## [1.7.4] - 2026-12-10
+
+### Dependencies
+- `require-dev` no longer pins `drupal/webform` as `^6.3@RC`. Webform 6.3.0 has been stable since 2026-07-07, so Composer resolves the same 6.3.x line under `prefer-stable`.
+
+### Tests
+- GitHub PHPUnit now fails the job below 75 collected tests (was 30), so a dropped Kernel directory cannot go green. CONTRIBUTING documents the GitHub Actions gate, the MCP test path, and that phpcs uses `phpcs.xml.dist` with coder installed separately. GitLab extra deps no longer pin `graphql_compose` to `^2.1`; Composer already installs the declared `^2.1 || ^3.0` range.
+
 ## [1.7.3] - 2026-12-07
 
 ### Changed
