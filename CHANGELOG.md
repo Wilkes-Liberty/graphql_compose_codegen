@@ -9,6 +9,14 @@ This project uses Drupal-style version tags (`1.0.0`, `1.0.1`, etc.).
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-07
+
+### Changed
+- `path` is skipped only when listed in `base_type_fields`, not as a hard-coded inspector skip. Install default still lists it, so Article/Page output is unchanged. Removing it from Configuration → Development → GraphQL Compose Codegen now includes a stored `path` field in inspect/generate. Drupal's computed Path module field stays skipped as computed.
+
+### Tests
+- GitHub PHPUnit no longer pins `twig/twig` below 3.30. Drupal core shipped the escape-filter fix, so the matrix now resolves Twig 3.30+ the way GitLab CI already did.
+
 ## [1.7.2] - 2026-11-04
 
 ### Fixed
