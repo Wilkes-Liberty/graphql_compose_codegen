@@ -37,15 +37,16 @@ jobs:
           # Support the oldest branch upstream still supports, not the one we
           # happen to run: orgs upgrade slowly and a narrow floor discourages
           # adoption. But "supported upstream" is the test — an EOL branch is
-          # not a kindness to claim, it is a lie. Per endoflife.date on
-          # 2026-07-23 the only live branches are 10.6 and 11.3 (both EOL
-          # 2026-12-16) and 11.4 (EOL 2027-07-07). 11.0/11.1/11.2 are dead,
-          # which is why the 11 floor is 11.3 and not ^11.
+          # not a kindness to claim, it is a lie. Drupal's published schedule
+          # ends security support for 10.6.x and 11.3.x on 2026-12-09
+          # (Drupal 10 major EOL; 11.3.x ends when 11.5.0 ships). 11.4
+          # remains live. 11.0/11.1/11.2 are dead, which is why the 11
+          # floor is 11.3 and not ^11.
           #
           # Every floor gets a leg, because a claim CI does not exercise is not
           # a claim.
           #
-          # Recheck when 10.6/11.3 go EOL on 2026-12-16.
+          # Recheck when 10.6/11.3 go EOL on 2026-12-09.
           #
           # `constraint` is spelled out per leg rather than derived from
           # `drupal`, because the obvious derivation is wrong: ^11.3 means
@@ -219,7 +220,11 @@ jobs:
           SIMPLETEST_DB: 'sqlite://localhost/:memory:'
           BROWSERTEST_OUTPUT_DIRECTORY: /tmp
           SYMFONY_DEPRECATIONS_HELPER: weak
-          MIN_TESTS: '30'
+          # 75 is slack under the current suite (~82 methods across Unit,
+          # Kernel, and the MCP submodule). Unit+MCP alone is ~29, so a floor
+          # of 30 would still go green if Kernel vanished. Do not lower this
+          # without investigating a dropped directory.
+          MIN_TESTS: '75'
         run: |
           set -euo pipefail
           # One invocation per directory: PHPUnit 9.6 takes a *single*

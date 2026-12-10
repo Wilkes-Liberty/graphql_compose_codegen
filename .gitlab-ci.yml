@@ -24,8 +24,10 @@ variables:
   # Required contrib dependencies that are not in core.
   # These are installed alongside the module under test. paragraphs and
   # webform are test-only dependencies for the scaffolding kernel tests.
+  # graphql_compose is a runtime require (`^2.1 || ^3.0`), so Composer
+  # already installs it with the module. Pinning ^2.1 here would freeze
+  # GitLab on 2.x after 3.0 stable ships.
   _PHPUNIT_EXTRA_DEPENDENCIES: >-
-    drupal/graphql_compose:^2.1
     drupal/paragraphs:^1.15
     drupal/webform:^6.3@RC
     drupal/mcp_sentinel:^2.22.0

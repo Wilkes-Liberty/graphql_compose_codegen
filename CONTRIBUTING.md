@@ -98,6 +98,17 @@ From the module root. `phpcs.xml.dist` is the source of truth (`Drupal` +
 `DrupalPractice`, the file list, and the `yml` extension). Passing
 `--standard=Drupal,DrupalPractice` and a path list skips that config.
 
+GitHub Actions installs `squizlabs/php_codesniffer` and `drupal/coder`
+globally and runs:
+
+```bash
+~/.composer/vendor/bin/phpcs --standard=phpcs.xml.dist
+```
+
+Those packages are not in `require-dev`. `./vendor/bin/phpcs` only exists
+after you install coder locally (same global install as CI, or
+`composer require --dev drupal/coder`). Then:
+
 ```bash
 ./vendor/bin/phpcs --standard=phpcs.xml.dist
 ```
@@ -142,22 +153,34 @@ export SIMPLETEST_DB="sqlite://localhost//tmp/gqcc-test.sqlite"
 
 ### Run everything
 
-From the **Drupal docroot** (the directory that contains `core/`):
+PHPUnit 9.6 (Drupal 10) takes a single directory argument and silently
+ignores a second path, so GitHub CI uses one invocation per tree. Match
+that from the **Drupal project root** (the directory that contains
+`vendor/` and `web/`):
 
 ```bash
-../vendor/bin/phpunit -c core \
-  modules/contrib/graphql_compose_codegen/tests
+export SIMPLETEST_DB='sqlite://localhost/:memory:'
+vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/contrib/graphql_compose_codegen/tests/src/Unit
+vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/contrib/graphql_compose_codegen/tests/src/Kernel
+vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/contrib/graphql_compose_codegen/modules/graphql_compose_codegen_mcp/tests/src/Kernel
 ```
+
+The third command is the optional MCP submodule. A run that only points at
+`graphql_compose_codegen/tests` never collects those cases.
 
 Or just the unit tests (no DB required):
 
 ```bash
-../vendor/bin/phpunit -c core \
-  modules/contrib/graphql_compose_codegen/tests/src/Unit
+vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/contrib/graphql_compose_codegen/tests/src/Unit
 ```
 
-CI runs the same suite via the shared GitLab CI template on every push and
-every MR. A green pipeline on your MR branch significantly speeds up review.
+GitHub Actions is the merge gate: phpcs plus PHPUnit on Drupal 10.6, 11.3,
+and the 11 ceiling. Drupal.org GitLab still runs the shared GitLab CI
+template. A green GitHub Tests workflow on the PR is what review waits on.
 
 ---
 
@@ -304,13 +327,20 @@ This `master` exists only in the local repo. It fast-forwards on
 ```bash
 # Make changes.
 
-# Lint.
+# Lint from the module root. Coder is not in require-dev;
+# install it first (see Running phpcs).
 ./vendor/bin/phpcs --standard=phpcs.xml.dist
 
-# Test.
-SIMPLETEST_DB="sqlite://localhost//tmp/gqcc-test.sqlite" \
-  ../vendor/bin/phpunit -c core \
-  modules/contrib/graphql_compose_codegen/tests
+# Test from the Drupal project root (vendor/ + web/). Three
+# invocations, same as GitHub CI — PHPUnit 9.6 silently drops a
+# second path, and graphql_compose_codegen/tests misses MCP.
+SIMPLETEST_DB='sqlite://localhost/:memory:'
+vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/contrib/graphql_compose_codegen/tests/src/Unit
+vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/contrib/graphql_compose_codegen/tests/src/Kernel
+vendor/bin/phpunit -c web/core/phpunit.xml.dist \
+  web/modules/contrib/graphql_compose_codegen/modules/graphql_compose_codegen_mcp/tests/src/Kernel
 
 # Stage specific files (never `git add -A` blindly — secrets risk).
 git add <files>
