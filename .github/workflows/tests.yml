@@ -158,12 +158,14 @@ jobs:
           # 10's ^9.6 requirement resolves. drush is pinned to ^13 for a
           # deterministic resolve across legs. paragraphs and webform are
           # test-only dependencies for the scaffolding kernel tests.
+          # Webform 6.3.0 is stable, so this matches require-dev (^6.3).
+          # prefer-stable already resolves 6.3.x.
           retry composer require -W --dev --no-interaction --no-progress \
             "drupal/core-dev:${DRUPAL_CONSTRAINT}" \
             "phpunit/phpunit:${PHPUNIT_VERSION}" \
             "drush/drush:^13" \
             "drupal/paragraphs:^1.15" \
-            "drupal/webform:^6.3@RC" \
+            "drupal/webform:^6.3" \
             "drupal/mcp_sentinel:^2.22.0" \
             "drupal/tool:${TOOL_CONSTRAINT}"
 
