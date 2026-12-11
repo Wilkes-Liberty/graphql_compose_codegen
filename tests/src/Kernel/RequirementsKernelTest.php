@@ -49,6 +49,7 @@ final class RequirementsKernelTest extends KernelTestBase {
    */
   protected function setUp(): void {
     parent::setUp();
+    $this->enableTextWithSummaryIfAvailable();
     $this->installEntitySchema('node');
     $this->installEntitySchema('user');
     $this->installEntitySchema('path_alias');
@@ -135,6 +136,29 @@ final class RequirementsKernelTest extends KernelTestBase {
     }
 
     self::assertSame(REQUIREMENT_WARNING, $severity);
+  }
+
+  /**
+   * Enables core Text With Summary when it exists (Drupal 11.5+).
+   *
+   * Drupal 11.5 moved the text_with_summary field type and its config
+   * schema out of the Text module. Kernel tests do not run
+   * text_update_11001(), so saving a body field fails ConfigSchemaChecker
+   * (display_summary, required_summary, allowed_formats) unless this
+   * module is enabled. Drupal 10.6 and 11.3 have no such module.
+   *
+   * @see https://www.drupal.org/node/3568381
+   */
+  private function enableTextWithSummaryIfAvailable(): void {
+    $modules = $this->container->get('extension.list.module');
+    if (!$modules->exists('text_with_summary')) {
+      return;
+    }
+    $handler = $this->container->get('module_handler');
+    if ($handler->moduleExists('text_with_summary')) {
+      return;
+    }
+    $this->enableModules(['text_with_summary']);
   }
 
 }
