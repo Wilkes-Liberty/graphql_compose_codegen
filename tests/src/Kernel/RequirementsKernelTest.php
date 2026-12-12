@@ -15,9 +15,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * Kernel test for the runtime requirements report.
  *
- * The report uses the OOP runtime requirements hook on Drupal 11.3+ and a
- * procedural compatibility bridge on Drupal 10.6. These tests exercise the
- * Status Report's System Manager path on every supported core version.
+ * The report uses the OOP runtime requirements hook. These tests exercise
+ * the Status Report's System Manager path on every supported core version.
  *
  * @runTestsInSeparateProcesses
  *
@@ -55,7 +54,6 @@ final class RequirementsKernelTest extends KernelTestBase {
     $this->installEntitySchema('path_alias');
     $this->installSchema('node', ['node_access']);
     $this->installConfig(['node', 'filter', 'graphql_compose_codegen']);
-    \Drupal::moduleHandler()->loadInclude('graphql_compose_codegen', 'install');
   }
 
   /**
@@ -64,7 +62,9 @@ final class RequirementsKernelTest extends KernelTestBase {
   public function testWarnsWhenNoNodeBundles(): void {
     $requirements = $this->runtimeRequirements();
     $this->assertArrayHasKey('graphql_compose_codegen_bundles', $requirements);
-    $this->assertWarningSeverity(
+    // Drupal 11.4+ reports RequirementSeverity, not REQUIREMENT_WARNING.
+    self::assertSame(
+      RequirementSeverity::Warning,
       $requirements['graphql_compose_codegen_bundles']['severity'],
     );
   }
@@ -82,7 +82,8 @@ final class RequirementsKernelTest extends KernelTestBase {
     $requirements = $this->runtimeRequirements();
     $this->assertArrayNotHasKey('graphql_compose_codegen_bundles', $requirements);
     $this->assertArrayHasKey('graphql_compose_codegen_stale_base_fields', $requirements);
-    $this->assertWarningSeverity(
+    self::assertSame(
+      RequirementSeverity::Warning,
       $requirements['graphql_compose_codegen_stale_base_fields']['severity'],
     );
   }
@@ -92,7 +93,7 @@ final class RequirementsKernelTest extends KernelTestBase {
    */
   public function testDefaultBaseTypeFieldsAreKnownOnArticleLikeBundle(): void {
     NodeType::create(['type' => 'article', 'name' => 'Article'])->save();
-    // Drupal 10's node install config may already ship node.body storage.
+    // Node install config may already ship node.body storage.
     if (!FieldStorageConfig::loadByName('node', 'body')) {
       FieldStorageConfig::create([
         'field_name' => 'body',
@@ -124,28 +125,13 @@ final class RequirementsKernelTest extends KernelTestBase {
   }
 
   /**
-   * Asserts the warning representation used by the running Drupal version.
-   *
-   * @param int|\Drupal\Core\Extension\Requirement\RequirementSeverity $severity
-   *   The requirements severity value.
-   */
-  private function assertWarningSeverity(int|RequirementSeverity $severity): void {
-    if (version_compare(\Drupal::VERSION, '11.2.0', '>=')) {
-      self::assertSame(RequirementSeverity::Warning, $severity);
-      return;
-    }
-
-    self::assertSame(REQUIREMENT_WARNING, $severity);
-  }
-
-  /**
    * Enables core Text With Summary when it exists (Drupal 11.5+).
    *
    * Drupal 11.5 moved the text_with_summary field type and its config
    * schema out of the Text module. Kernel tests do not run
    * text_update_11001(), so saving a body field fails ConfigSchemaChecker
    * (display_summary, required_summary, allowed_formats) unless this
-   * module is enabled. Drupal 10.6 and 11.3 have no such module.
+   * module is enabled. Drupal 11.4 has no such module; 11.5+ does.
    *
    * @see https://www.drupal.org/node/3568381
    */
