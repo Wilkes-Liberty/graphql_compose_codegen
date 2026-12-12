@@ -30,10 +30,10 @@ Built by **[Jeremy Michael Cerda](https://www.drupal.org/u/jmcerda)** (jmcerda@w
 
 ## Requirements
 
-- Drupal 10.6, or 11.3 and up
+- Drupal 11.4 and up
 - `graphql_compose` 2.1 or higher
 - Drush 12 or 13
-- PHP 8.1+
+- PHP 8.3+
 
 ### Why Drush is a hard dependency
 
@@ -178,8 +178,8 @@ you're on a different stack, the modules above may serve you better.
 
 ```
 graphql_compose_codegen/
-├── graphql_compose_codegen.module         # LegacyHook bridges: bundle_create/delete, field_config_*, help
-├── graphql_compose_codegen.install        # hook_requirements (D10) + hook_uninstall
+├── graphql_compose_codegen.install        # hook_uninstall (State is not config)
+
 ├── graphql_compose_codegen.services.yml   # service + plugin manager registrations
 ├── graphql_compose_codegen.routing.yml    # settings form route
 ├── graphql_compose_codegen.links.menu.yml # menu entry under Config → Development

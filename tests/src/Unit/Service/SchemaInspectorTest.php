@@ -16,11 +16,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversDefaultClass \Drupal\graphql_compose_codegen\Service\SchemaInspector
- * @covers \Drupal\graphql_compose_codegen\Service\SchemaInspector::getTypeName
- * @covers \Drupal\graphql_compose_codegen\Service\SchemaInspector::toGqlFieldName
- * @covers \Drupal\graphql_compose_codegen\Service\SchemaInspector::deriveParagraphAlias
- * @covers \Drupal\graphql_compose_codegen\Service\SchemaInspector::getComponentName
+ * Tests SchemaInspector naming helpers.
  *
  * @group graphql_compose_codegen
  */

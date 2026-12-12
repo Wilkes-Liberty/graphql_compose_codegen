@@ -12,8 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversDefaultClass \Drupal\graphql_compose_codegen\Plugin\FieldTypeMapper\WebformMapper
- * @covers \Drupal\graphql_compose_codegen\Plugin\FieldTypeMapper\WebformMapper::getBaseTsType
+ * Tests WebformMapper TypeScript mapping.
  *
  * @group graphql_compose_codegen
  */

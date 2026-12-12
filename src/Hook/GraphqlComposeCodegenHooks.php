@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\graphql_compose_codegen\Hook;
 
-use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
@@ -87,20 +86,15 @@ final class GraphqlComposeCodegenHooks {
   #[Hook('runtime_requirements')]
   public function runtimeRequirements(): array {
     $requirements = [];
-    $warningSeverity = DeprecationHelper::backwardsCompatibleCall(
-      \Drupal::VERSION,
-      '11.2.0',
-      static fn(): RequirementSeverity => RequirementSeverity::Warning,
-      static fn(): int => REQUIREMENT_WARNING,
-    );
-
     $nodeBundles = $this->entityTypeBundleInfo->getBundleInfo('node');
     if (empty($nodeBundles)) {
       $requirements['graphql_compose_codegen_bundles'] = [
         'title' => $this->t('GraphQL Compose Codegen'),
         'value' => $this->t('No node bundles found'),
         'description' => $this->t('Create at least one node bundle to use graphql_compose_codegen.'),
-        'severity' => $warningSeverity,
+        // Drupal 11.4+ reports severity as the enum; the REQUIREMENT_WARNING
+        // int was only the Drupal <11.2 representation.
+        'severity' => RequirementSeverity::Warning,
       ];
     }
 
@@ -128,7 +122,8 @@ final class GraphqlComposeCodegenHooks {
           'description' => $this->t('These fields are listed in <code>base_type_fields</code> but do not exist on any node bundle: @list', [
             '@list' => implode(', ', $stale),
           ]),
-          'severity' => $warningSeverity,
+          // Same enum as the missing-bundle warning above.
+          'severity' => RequirementSeverity::Warning,
         ];
       }
     }
