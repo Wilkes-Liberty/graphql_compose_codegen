@@ -31,46 +31,38 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The floor of each declared range, plus the ceiling
-          # (^10.6 || ^11.3).
+          # The floor of the declared range, plus the ceiling (^11.4).
           #
           # Support the oldest branch upstream still supports, not the one we
           # happen to run: orgs upgrade slowly and a narrow floor discourages
           # adoption. But "supported upstream" is the test — an EOL branch is
-          # not a kindness to claim, it is a lie. Drupal's published schedule
-          # ends security support for 10.6.x and 11.3.x on 2026-12-09
-          # (Drupal 10 major EOL; 11.3.x ends when 11.5.0 ships). 11.4
-          # remains live. 11.0/11.1/11.2 are dead, which is why the 11
-          # floor is 11.3 and not ^11.
+          # not a kindness to claim, it is a lie.
+          #
+          # Drupal 10 is end-of-life (PSA-2026-12-11); sites must be on at
+          # least 11.4. 11.3 security support ended when 11.5.0 shipped.
+          # 11.4 remains supported until 2027-04-21. That is why the floor is
+          # 11.4 and not ^11 (which would skip 11.4 once 11.5 is current).
           #
           # Every floor gets a leg, because a claim CI does not exercise is not
           # a claim.
           #
-          # Recheck when 10.6/11.3 go EOL on 2026-12-09.
+          # Recheck when 11.4 security support ends on 2027-04-21.
           #
           # `constraint` is spelled out per leg rather than derived from
-          # `drupal`, because the obvious derivation is wrong: ^11.3 means
-          # ">=11.3 <12" and resolves to 11.4, so an "11.3" leg built that way
+          # `drupal`, because the obvious derivation is wrong: ^11.4 means
+          # ">=11.4 <12" and resolves to 11.5, so an "11.4" leg built that way
           # would silently retest the ceiling. A floor leg pins its minor
-          # (~11.3.0); the ceiling leg deliberately floats (^11).
+          # (~11.4.0); the ceiling leg deliberately floats (^11).
           #
-          # phpunit is pinned per leg. Drupal 10's core-dev requires PHPUnit
-          # ^9.6, Drupal 11 wants ^11.5. This suite carries no data providers,
-          # so the collected test count is identical across the two PHPUnit
-          # majors — the count floor below still guards the one 9.6 gotcha that
-          # can silently drop a whole directory (see the PHPUnit step).
+          # phpunit is pinned per leg. Drupal 11 wants PHPUnit ^11.5. The
+          # collected-test floor below still guards a dropped directory.
           #
           # The optional MCP submodule declares tool:tool (>=1.0.0-beta9), the
           # first release with the OutputDefinition API it uses. Floor legs pin
           # that release so an API added in a later beta (#3627533) fails here;
           # the ceiling leg floats to the newest beta.
-          - drupal: '10.6'
-            constraint: '~10.6.0'
-            php: '8.3'
-            phpunit: '^9.6'
-            tool: '1.0.0-beta9'
-          - drupal: '11.3'
-            constraint: '~11.3.0'
+          - drupal: '11.4'
+            constraint: '~11.4.0'
             php: '8.3'
             phpunit: '^11.5'
             tool: '1.0.0-beta9'
@@ -154,10 +146,10 @@ jobs:
           # instantiate) come in transitively with the module require below.
           retry composer require -W --no-interaction --no-progress \
             "drupal/graphql_compose_codegen:*@dev"
-          # core-dev brings PHPUnit; pin the PHPUnit major per leg so Drupal
-          # 10's ^9.6 requirement resolves. drush is pinned to ^13 for a
-          # deterministic resolve across legs. paragraphs and webform are
-          # test-only dependencies for the scaffolding kernel tests.
+          # core-dev brings PHPUnit; pin the PHPUnit major per leg. drush is
+          # pinned to ^13 for a deterministic resolve across legs. paragraphs
+          # and webform are test-only dependencies for the scaffolding kernel
+          # tests.
           # Webform 6.3.0 is stable, so this matches require-dev (^6.3).
           # prefer-stable already resolves 6.3.x.
           retry composer require -W --dev --no-interaction --no-progress \
@@ -189,7 +181,7 @@ jobs:
           vendor/bin/phpunit --version
           vendor/bin/drush --version || true
 
-          # Assert, do not merely print. ^11.3 means ">=11.3 <12": a floor leg
+          # Assert, do not merely print. ^11.4 means ">=11.4 <12": a floor leg
           # built from the range would quietly retest the ceiling. Checking the
           # resolved version is what makes the leg mean what its name says.
           case "${core}" in
@@ -229,11 +221,12 @@ jobs:
           MIN_TESTS: '75'
         run: |
           set -euo pipefail
-          # One invocation per directory: PHPUnit 9.6 takes a *single*
-          # <directory|file> argument. Passing both paths does not error on
-          # 9.6 — it runs the first and silently ignores the second. Absolute
-          # -c path: the Kernel tests declare @runTestsInSeparateProcesses, and
-          # a child process does not inherit this working directory.
+          # One invocation per tree so MCP is counted separately. PHPUnit 11
+          # accepts multiple paths; we still split because MCP lives outside
+          # graphql_compose_codegen/tests and a combined tests/ run would miss
+          # it. Absolute -c path: Kernel tests declare
+          # @runTestsInSeparateProcesses, and a child process does not inherit
+          # this working directory.
           config="${PWD}/web/core/phpunit.xml.dist"
           for suite in Unit Kernel; do
             vendor/bin/phpunit -c "${config}" \
@@ -250,7 +243,7 @@ jobs:
 
           # Assert the *count*, not just the exit status. An exit code only
           # says the tests that ran passed; it cannot say which ran. JUnit XML
-          # is used because its shape is stable across 9.6 and 11.
+          # is used because its shape is stable.
           total="$(grep -ho '<testcase ' junit-Unit.xml junit-Kernel.xml junit-Mcp.xml | wc -l | tr -d ' ')"
           echo "Collected ${total} tests (floor ${MIN_TESTS})."
           if [ "${total}" -lt "${MIN_TESTS}" ]; then

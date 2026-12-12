@@ -2,32 +2,12 @@
 
 /**
  * @file
- * Install and requirements hooks for graphql_compose_codegen.
+ * Uninstall hook for graphql_compose_codegen.
  */
 
 declare(strict_types=1);
 
-use Drupal\Core\Hook\Attribute\LegacyRequirementsHook;
-use Drupal\graphql_compose_codegen\Hook\GraphqlComposeCodegenHooks;
 use Drupal\graphql_compose_codegen\Service\ArtefactSnapshot;
-
-/**
- * Implements hook_requirements().
- *
- * Reported at Administration » Reports » Status report (runtime phase).
- *
- * This is the Drupal 10 compatibility bridge. Drupal 11.3+ skips it and uses
- * GraphqlComposeCodegenHooks::runtimeRequirements() instead.
- */
-#[LegacyRequirementsHook]
-function graphql_compose_codegen_requirements(string $phase): array {
-  if ($phase !== 'runtime') {
-    return [];
-  }
-
-  return \Drupal::service(GraphqlComposeCodegenHooks::class)
-    ->runtimeRequirements();
-}
 
 /**
  * Implements hook_uninstall().

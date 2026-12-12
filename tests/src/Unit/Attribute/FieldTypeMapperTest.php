@@ -10,8 +10,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @coversDefaultClass \Drupal\graphql_compose_codegen\Attribute\FieldTypeMapper
- * @covers \Drupal\graphql_compose_codegen\Attribute\FieldTypeMapper::__construct
+ * Tests the FieldTypeMapper plugin attribute.
  *
  * @group graphql_compose_codegen
  */

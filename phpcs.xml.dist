@@ -8,7 +8,6 @@
 
   <file>src/</file>
   <file>tests/</file>
-  <file>graphql_compose_codegen.module</file>
   <file>graphql_compose_codegen.install</file>
   <file>graphql_compose_codegen.api.php</file>
   <file>graphql_compose_codegen.info.yml</file>

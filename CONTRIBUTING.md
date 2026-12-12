@@ -153,10 +153,10 @@ export SIMPLETEST_DB="sqlite://localhost//tmp/gqcc-test.sqlite"
 
 ### Run everything
 
-PHPUnit 9.6 (Drupal 10) takes a single directory argument and silently
-ignores a second path, so GitHub CI uses one invocation per tree. Match
-that from the **Drupal project root** (the directory that contains
-`vendor/` and `web/`):
+PHPUnit 11 accepts multiple paths. GitHub still uses one invocation per
+tree so the MCP submodule is counted separately. Match that from the
+**Drupal project root** (the directory that contains `vendor/` and
+`web/`):
 
 ```bash
 export SIMPLETEST_DB='sqlite://localhost/:memory:'
@@ -178,7 +178,7 @@ vendor/bin/phpunit -c web/core/phpunit.xml.dist \
   web/modules/contrib/graphql_compose_codegen/tests/src/Unit
 ```
 
-GitHub Actions is the merge gate: phpcs plus PHPUnit on Drupal 10.6, 11.3,
+GitHub Actions is the merge gate: phpcs plus PHPUnit on Drupal 11.4
 and the 11 ceiling. Drupal.org GitLab still runs the shared GitLab CI
 template. A green GitHub Tests workflow on the PR is what review waits on.
 
@@ -332,8 +332,8 @@ This `master` exists only in the local repo. It fast-forwards on
 ./vendor/bin/phpcs --standard=phpcs.xml.dist
 
 # Test from the Drupal project root (vendor/ + web/). Three
-# invocations, same as GitHub CI — PHPUnit 9.6 silently drops a
-# second path, and graphql_compose_codegen/tests misses MCP.
+# invocations, same as GitHub CI — MCP lives outside
+# graphql_compose_codegen/tests, so a single tests/ run misses it.
 SIMPLETEST_DB='sqlite://localhost/:memory:'
 vendor/bin/phpunit -c web/core/phpunit.xml.dist \
   web/modules/contrib/graphql_compose_codegen/tests/src/Unit
