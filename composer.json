@@ -30,7 +30,7 @@
         "php": ">=8.3",
         "drupal/core": "^11.4",
         "drupal/graphql_compose": "^2.1 || ^3.0",
-        "drush/drush": "^12 || ^13"
+        "drush/drush": "^13"
     },
     "require-dev": {
         "drupal/core-dev": "^11.4",

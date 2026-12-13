@@ -576,7 +576,7 @@ final class CodegenCommandsKernelTest extends KernelTestBase {
       $this->container->get('module_handler'),
       $this->container->get('config.factory'),
     );
-    // Robo IO (Drush 12/13) writes through setOutput(); input is unused
+    // Robo IO (Drush 13) writes through setOutput(); input is unused
     // by generate()/validate() but io() construction reads it if a
     // style is built.
     $commands->setOutput($output);

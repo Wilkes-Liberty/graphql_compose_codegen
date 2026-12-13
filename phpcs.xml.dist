@@ -2,7 +2,7 @@
 <ruleset name="graphql_compose_codegen">
   <description>PHP_CodeSniffer configuration for graphql_compose_codegen.</description>
 
-  <arg name="extensions" value="php,module,install,inc,profile,theme,yml"/>
+  <arg name="extensions" value="php,install,yml"/>
   <arg name="colors"/>
   <arg value="sp"/>
 

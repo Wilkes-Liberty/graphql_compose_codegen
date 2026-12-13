@@ -32,7 +32,7 @@ Built by **[Jeremy Michael Cerda](https://www.drupal.org/u/jmcerda)** (jmcerda@w
 
 - Drupal 11.4 and up
 - `graphql_compose` 2.1 or higher
-- Drush 12 or 13
+- Drush 13
 - PHP 8.3+
 
 ### Why Drush is a hard dependency
@@ -192,7 +192,7 @@ graphql_compose_codegen/
 │   └── graphql_compose_codegen_mcp/       # optional governed Tool API schema tools
 └── src/
     ├── Attribute/FieldTypeMapper.php       # plugin attribute
-    ├── Drush/Commands/CodegenCommands.php  # Drush 12+ attribute commands
+    ├── Drush/Commands/CodegenCommands.php  # Drush 13 attribute commands
     ├── Form/SettingsForm.php
     ├── Hook/GraphqlComposeCodegenHooks.php # attribute hooks + runtime requirements
     ├── Plugin/FieldTypeMapper/             # default field-type mapper plugins

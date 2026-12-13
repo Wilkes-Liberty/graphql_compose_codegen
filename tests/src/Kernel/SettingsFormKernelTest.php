@@ -18,10 +18,9 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 /**
  * Kernel tests for the configure: settings form.
  *
- * The admin UI had no kernel or functional coverage. These cases
- * instantiate the form the same way the route does (class resolver →
- * create()) so a missing ConfigFormBase parent::__construct() fails
- * here instead of only at Drupal 11.2+ deprecation time.
+ * These cases instantiate the form the same way the route does (class
+ * resolver → create()) so a missing ConfigFormBase parent::__construct()
+ * fails here instead of only at Drupal 11.2+ deprecation time.
  *
  * @runTestsInSeparateProcesses
  *
