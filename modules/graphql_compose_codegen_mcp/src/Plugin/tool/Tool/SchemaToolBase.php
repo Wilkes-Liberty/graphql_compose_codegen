@@ -25,6 +25,12 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * tool on the supported floor (1.0.0-beta9). McpGovernedToolBase requires
  * "access mcp sentinel context" and this class requires
  * "administer graphql_compose_codegen".
+ *
+ * Bundle and field selectors are lists. The three tools declare them with
+ * ListInputDefinition. Tool API 1.0.0-rc1 removed InputDefinition's
+ * `multiple` argument, and passing it stops plugin discovery. The list
+ * constructor arguments those tools use exist from 1.0.0-beta9 through
+ * 1.0.0-rc1.
  */
 abstract class SchemaToolBase extends McpGovernedToolBase implements ConfigScopeToolInterface {
 

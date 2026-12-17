@@ -59,8 +59,11 @@ jobs:
           #
           # The optional MCP submodule declares tool:tool (>=1.0.0-beta9), the
           # first release with the OutputDefinition API it uses. Floor legs pin
-          # that release so an API added in a later beta (#3627533) fails here;
-          # the ceiling leg floats to the newest beta.
+          # that release so an API added in a later release (#3627533) fails
+          # here. The ceiling floats ^1.0.0-beta9, which resolves to
+          # 1.0.0-rc1. That release removed InputDefinition's `multiple`
+          # argument; list inputs are ListInputDefinition. Do not pass
+          # `multiple:`. beta9 still accepts the name and rc1 throws on it.
           - drupal: '11.4'
             constraint: '~11.4.0'
             php: '8.3'
