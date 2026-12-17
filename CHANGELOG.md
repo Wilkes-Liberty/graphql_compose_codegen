@@ -9,6 +9,18 @@ This project uses Drupal-style version tags (`1.0.0`, `1.0.1`, etc.).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-17
+
+### Changed
+- Drop unreachable `created` and `changed` field types from DateMapper. Those are node/paragraph base field names that SchemaInspector hard-skips; datetime, timestamp, and smartdate remain. Unit tests cover scalar `string` vs `SmartDate` and multi-value `[]`.
+
+  MCP schema tools declare bundle and field selectors as `ListInputDefinition`. Tool API 1.0.0-rc1 removed `InputDefinition`'s `multiple` argument, so the previous declarations stopped plugin discovery on the Drupal 11 ceiling. Selectors stay lists of strings.
+- Drop Drush 12 from the support claim. Drupal 11 needs Drush 13; Drush 12's published core constraint is Drupal 10 only, so `^12 || ^13` could never resolve 12 against the 11.4 floor. Composer and README now require Drush 13.
+- Drop Drupal 10.6 and 11.3 from the support claim. Drupal 10 is end-of-life ([PSA-2026-12-11](https://www.drupal.org/psa-2026-12-11)) and 11.3 lost security support when 11.5.0 shipped. Floor is Drupal 11.4 / PHP 8.3; the `^11` ceiling still resolves 11.5. Procedural `LegacyHook` / `hook_requirements` bridges and PHPUnit 9.6 `@covers` docblocks went with those legs. GitHub PHPUnit now runs 11.4 and 11 only.
+
+### Tests
+- GitHub and GitLab extra deps no longer pin `drupal/webform` as `^6.3@RC`. Webform 6.3.0 has been stable since 2026-07-07, so CI matches `require-dev` and still resolves 6.3.x under `prefer-stable`. Kernel tests that create a `text_with_summary` body field enable core's `text_with_summary` module on Drupal 11.5+, where that field type's config schema left the Text module.
+
 ## [1.7.4] - 2026-12-10
 
 ### Dependencies
