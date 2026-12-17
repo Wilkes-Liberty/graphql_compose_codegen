@@ -8,6 +8,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\tool\Attribute\Tool;
 use Drupal\tool\Tool\ToolOperation;
 use Drupal\tool\TypedData\InputDefinition;
+use Drupal\tool\TypedData\ListInputDefinition;
 use Drupal\tool\TypedData\OutputDefinition;
 
 /**
@@ -19,21 +20,27 @@ use Drupal\tool\TypedData\OutputDefinition;
   description: new TranslatableMarkup('Return scaffold artefacts without writing files or updating the baseline.'),
   operation: ToolOperation::Read,
   input_definitions: [
-    'bundles' => new InputDefinition(
-      data_type: 'string',
+    'bundles' => new ListInputDefinition(
       label: new TranslatableMarkup('Bundles'),
       description: new TranslatableMarkup('Up to 64 bundle IDs. Empty selects all enabled bundles.'),
       required: FALSE,
-      multiple: TRUE,
       default_value: [],
+      item_definition: new InputDefinition(
+        data_type: 'string',
+        label: new TranslatableMarkup('Bundle'),
+        description: new TranslatableMarkup('One bundle ID.'),
+      ),
     ),
-    'skip_fields' => new InputDefinition(
-      data_type: 'string',
+    'skip_fields' => new ListInputDefinition(
       label: new TranslatableMarkup('Skipped fields'),
       description: new TranslatableMarkup('Up to 256 additional field IDs to omit.'),
       required: FALSE,
-      multiple: TRUE,
       default_value: [],
+      item_definition: new InputDefinition(
+        data_type: 'string',
+        label: new TranslatableMarkup('Field'),
+        description: new TranslatableMarkup('One field ID to omit.'),
+      ),
     ),
   ],
   output_definitions: [
