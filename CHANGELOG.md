@@ -9,6 +9,11 @@ This project uses Drupal-style version tags (`1.0.0`, `1.0.1`, etc.).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-18
+
+### Docs
+- Drop leftover 2.0.0 compatibility comments. Generated output and runtime behavior are unchanged.
+
 ## [2.0.0] - 2026-12-17
 
 ### Changed
