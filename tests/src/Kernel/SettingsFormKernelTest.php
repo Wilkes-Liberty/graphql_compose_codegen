@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * These cases instantiate the form the same way the route does (class
  * resolver → create()) so a missing ConfigFormBase parent::__construct()
- * fails here instead of only at Drupal 11.2+ deprecation time.
+ * fails here.
  *
  * @runTestsInSeparateProcesses
  *
@@ -227,8 +227,7 @@ final class SettingsFormKernelTest extends KernelTestBase {
   /**
    * Asserts parent::__construct() stored the typed config manager.
    *
-   * The lazy typedConfigManager() fallback is deprecated on Drupal
-   * 11.2+. A create() that never calls the parent leaves this unset.
+   * A create() that never calls the parent leaves this unset.
    */
   private function assertTypedConfigWired(SettingsForm $form): void {
     $property = new \ReflectionProperty(ConfigFormBase::class, 'typedConfigManager');
