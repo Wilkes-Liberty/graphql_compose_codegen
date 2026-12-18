@@ -92,8 +92,6 @@ final class GraphqlComposeCodegenHooks {
         'title' => $this->t('GraphQL Compose Codegen'),
         'value' => $this->t('No node bundles found'),
         'description' => $this->t('Create at least one node bundle to use graphql_compose_codegen.'),
-        // Drupal 11.4+ reports severity as the enum; the REQUIREMENT_WARNING
-        // int was only the Drupal <11.2 representation.
         'severity' => RequirementSeverity::Warning,
       ];
     }

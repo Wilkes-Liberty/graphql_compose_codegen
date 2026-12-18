@@ -134,10 +134,6 @@ final class SchemaChangeNoticesKernelTest extends KernelTestBase {
 
   /**
    * Adding a field to a paragraph bundle suggests a working command.
-   *
-   * Regression coverage: this tip used to emit --bundles=<paragraph bundle>
-   * at a time when --bundles only matched node bundles, so the suggested
-   * command printed "No matching node bundles found" and wrote nothing.
    */
   public function testParagraphFieldInsertTip(): void {
     ParagraphsType::create(['id' => 'p_banner', 'label' => 'Banner'])->save();

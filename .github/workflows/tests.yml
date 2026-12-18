@@ -2,12 +2,6 @@ name: Tests
 
 # Runs the PHPUnit suite on every PR and on push to 1.x.
 #
-# Until this existed there was no PHPUnit CI on GitHub at all: the only
-# automated run was DrupalCI's default-core job on GitLab, so a PR could go
-# green, merge, and ship against a core version nobody exercised. For a module
-# that publishes a core-version support claim, that is the wrong guarantee —
-# see issue #9.
-#
 # Unit + Kernel are the blocking gate. Functional tests need a webserver and
 # are not run here; that is a deliberate first step, not an oversight.
 on:

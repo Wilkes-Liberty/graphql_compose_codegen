@@ -62,7 +62,6 @@ final class RequirementsKernelTest extends KernelTestBase {
   public function testWarnsWhenNoNodeBundles(): void {
     $requirements = $this->runtimeRequirements();
     $this->assertArrayHasKey('graphql_compose_codegen_bundles', $requirements);
-    // Drupal 11.4+ reports RequirementSeverity, not REQUIREMENT_WARNING.
     self::assertSame(
       RequirementSeverity::Warning,
       $requirements['graphql_compose_codegen_bundles']['severity'],

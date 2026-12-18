@@ -47,8 +47,7 @@ final class SettingsForm extends ConfigFormBase {
     protected PathGuard $pathGuard,
   ) {
     // ConfigFormBase stores these; skipping the parent call leaves
-    // typedConfigManager unset and relies on deprecated lazy helpers that
-    // Drupal 11.2+ is removing.
+    // typedConfigManager unset.
     parent::__construct($config_factory, $typed_config_manager);
   }
 
