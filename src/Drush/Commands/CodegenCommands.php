@@ -47,9 +47,6 @@ final class CodegenCommands extends DrushCommands {
 
   /**
    * Lists all node + paragraph bundles and their extra fields.
-   *
-   * The --bundles usage example uses article,page (graphql_compose
-   * defaults) rather than estate-specific IDs such as platform,service.
    */
   #[CLI\Command(
     name: 'graphql-compose-codegen:inspect',
