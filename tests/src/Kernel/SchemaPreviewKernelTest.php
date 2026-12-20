@@ -16,10 +16,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Verifies bounded previews against the real generator and stored baseline.
- *
- * @group graphql_compose_codegen
- *
- * @runTestsInSeparateProcesses
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

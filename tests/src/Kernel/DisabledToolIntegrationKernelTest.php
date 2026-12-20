@@ -12,10 +12,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Proves the base module stays usable when the Tool API integration is off.
- *
- * @group graphql_compose_codegen
- *
- * @runTestsInSeparateProcesses
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

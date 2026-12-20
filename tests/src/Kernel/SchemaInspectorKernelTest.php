@@ -17,10 +17,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * Strict schema checking is disabled because compose-filter tests write
  * graphql_compose.settings config without installing graphql_compose:
  * the inspector only reads that config, never the module's code.
- *
- * @group graphql_compose_codegen
- *
- * @runTestsInSeparateProcesses
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

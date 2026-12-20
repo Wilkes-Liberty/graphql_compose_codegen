@@ -13,8 +13,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests WebformMapper TypeScript mapping.
- *
- * @group graphql_compose_codegen
  */
 #[CoversMethod(WebformMapper::class, 'getBaseTsType')]
 #[Group('graphql_compose_codegen')]

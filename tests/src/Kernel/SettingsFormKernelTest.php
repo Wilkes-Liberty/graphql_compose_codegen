@@ -21,10 +21,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * These cases instantiate the form the same way the route does (class
  * resolver → create()) so a missing ConfigFormBase parent::__construct()
  * fails here.
- *
- * @runTestsInSeparateProcesses
- *
- * @group graphql_compose_codegen
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

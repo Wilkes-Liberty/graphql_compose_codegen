@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests SchemaInspector naming helpers.
- *
- * @group graphql_compose_codegen
  */
 #[CoversMethod(SchemaInspector::class, 'getTypeName')]
 #[CoversMethod(SchemaInspector::class, 'toGqlFieldName')]

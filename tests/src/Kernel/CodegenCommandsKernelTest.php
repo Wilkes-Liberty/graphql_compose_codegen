@@ -19,10 +19,6 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * Kernel tests for generator output, snapshot honesty, and Drush exits.
- *
- * @group graphql_compose_codegen
- *
- * @runTestsInSeparateProcesses
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

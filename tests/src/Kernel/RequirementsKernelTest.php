@@ -17,10 +17,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * The report uses the OOP runtime requirements hook. These tests exercise
  * the Status Report's System Manager path on every supported core version.
- *
- * @runTestsInSeparateProcesses
- *
- * @group graphql_compose_codegen
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

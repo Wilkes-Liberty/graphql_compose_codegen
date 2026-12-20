@@ -11,8 +11,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests PathGuard path validation.
- *
- * @group graphql_compose_codegen
  */
 #[CoversMethod(PathGuard::class, 'validate')]
 #[Group('graphql_compose_codegen')]

@@ -18,10 +18,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * The suggested command in each notice must actually work when copied and
  * run: a paragraph bundle tip without --bundles support or --overwrite
  * silently generates nothing, which is worse than no tip at all.
- *
- * @runTestsInSeparateProcesses
- *
- * @group graphql_compose_codegen
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

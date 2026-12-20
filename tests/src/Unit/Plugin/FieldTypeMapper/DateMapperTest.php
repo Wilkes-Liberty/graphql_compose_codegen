@@ -14,8 +14,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests DateMapper TypeScript mapping.
- *
- * @group graphql_compose_codegen
  */
 #[CoversMethod(DateMapper::class, 'getBaseTsType')]
 #[Group('graphql_compose_codegen')]

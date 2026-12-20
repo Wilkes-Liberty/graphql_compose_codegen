@@ -16,10 +16,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  *
  * The selection and type shape follow what graphql_compose_webform exposes
  * over the wire.
- *
- * @runTestsInSeparateProcesses
- *
- * @group graphql_compose_codegen
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]
