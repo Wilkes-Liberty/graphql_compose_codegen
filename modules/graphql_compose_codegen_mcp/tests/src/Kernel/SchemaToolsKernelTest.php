@@ -21,10 +21,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Exercises discovery and direct execution against source governance.
- *
- * @group graphql_compose_codegen
- *
- * @runTestsInSeparateProcesses
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]

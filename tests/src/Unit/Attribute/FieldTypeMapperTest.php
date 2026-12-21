@@ -11,8 +11,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests the FieldTypeMapper plugin attribute.
- *
- * @group graphql_compose_codegen
  */
 #[CoversMethod(FieldTypeMapper::class, '__construct')]
 #[Group('graphql_compose_codegen')]

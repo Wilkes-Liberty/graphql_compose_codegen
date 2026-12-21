@@ -19,10 +19,6 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * optional while the tab item's are required. GraphQL forbids merging one
  * response key with conflicting sub-field nullability across the union, so
  * the generator must alias the later bundle's field (tabItems: items).
- *
- * @runTestsInSeparateProcesses
- *
- * @group graphql_compose_codegen
  */
 #[Group('graphql_compose_codegen')]
 #[RunTestsInSeparateProcesses]
