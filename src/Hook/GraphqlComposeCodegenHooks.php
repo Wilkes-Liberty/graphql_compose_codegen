@@ -120,7 +120,6 @@ final class GraphqlComposeCodegenHooks {
           'description' => $this->t('These fields are listed in <code>base_type_fields</code> but do not exist on any node bundle: @list', [
             '@list' => implode(', ', $stale),
           ]),
-          // Same enum as the missing-bundle warning above.
           'severity' => RequirementSeverity::Warning,
         ];
       }

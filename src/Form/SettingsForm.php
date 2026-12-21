@@ -93,7 +93,6 @@ final class SettingsForm extends ConfigFormBase {
       '#maxlength' => 64,
     ];
 
-    // Internals (nid, status, ...) stay hard-skipped; path is controlled here.
     $form['base_type_fields'] = [
       '#type' => 'textarea',
       '#title' => $this->t('Base type fields'),
@@ -126,7 +125,6 @@ final class SettingsForm extends ConfigFormBase {
       );
     }
 
-    // Soft-validate base_type_fields: warn (do not fail) on unknown names.
     $fields = $this->parseFieldList((string) $form_state->getValue('base_type_fields'));
     if ($fields) {
       $known = [];
@@ -146,7 +144,6 @@ final class SettingsForm extends ConfigFormBase {
     // Empty is legal: stdout / pass --output-dir at generate time.
     // PathGuard throws on empty, so skip the guard when the field is blank.
     $outputDir = trim((string) $form_state->getValue('output_dir'));
-    // Persist the trimmed value so submit() stores what we validated.
     $form_state->setValue('output_dir', $outputDir);
     if ($outputDir !== '') {
       try {
