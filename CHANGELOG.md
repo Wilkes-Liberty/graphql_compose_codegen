@@ -9,6 +9,14 @@ This project uses Drupal-style version tags (`1.0.0`, `1.0.1`, etc.).
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-21
+
+### Docs
+- Drop leftover estate/NodePlatform editor notes. Generated output and runtime behavior are unchanged.
+
+### Tests
+- Drop leftover PHPUnit 9 `@group` and `@runTestsInSeparateProcesses` docblock tags from test classes that already use PHPUnit 11 `#[Group]` / `#[RunTestsInSeparateProcesses]` attributes. Suite membership and process isolation are unchanged.
+
 ## [2.0.1] - 2026-12-18
 
 ### Docs
