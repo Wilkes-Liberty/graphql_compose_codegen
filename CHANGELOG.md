@@ -9,6 +9,12 @@ This project uses Drupal-style version tags (`1.0.0`, `1.0.1`, etc.).
 
 ## [Unreleased]
 
+## [2.0.3] - 2026-12-22
+
+### Changed
+- Release packages no longer include `CONTRIBUTING.md`. Tests in every
+  submodule stay excluded through one recursive rule.
+
 ## [2.0.2] - 2026-12-21
 
 ### Docs
