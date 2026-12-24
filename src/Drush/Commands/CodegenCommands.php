@@ -11,15 +11,22 @@ use Drupal\graphql_compose_codegen\Service\PathGuard;
 use Drupal\graphql_compose_codegen\Service\SchemaInspector;
 use Drupal\graphql_compose_codegen\Service\TypeScriptGenerator;
 use Drush\Attributes as CLI;
+use Drush\Commands\AutowireTrait;
 use Drush\Commands\DrushCommands;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Drush commands for graphql_compose_codegen.
  */
 final class CodegenCommands extends DrushCommands {
 
+  use AutowireTrait;
+
   /**
    * Constructs a CodegenCommands instance.
+   *
+   * Custom services are registered by id, not FQCN, so type-hint-only
+   * autowire cannot resolve them. Core interfaces use container aliases.
    *
    * @param \Drupal\graphql_compose_codegen\Service\SchemaInspector $inspector
    *   The schema inspector.
@@ -35,9 +42,13 @@ final class CodegenCommands extends DrushCommands {
    *   The config factory.
    */
   public function __construct(
+    #[Autowire(service: 'graphql_compose_codegen.schema_inspector')]
     private readonly SchemaInspector $inspector,
+    #[Autowire(service: 'graphql_compose_codegen.typescript_generator')]
     private readonly TypeScriptGenerator $generator,
+    #[Autowire(service: 'graphql_compose_codegen.artefact_snapshot')]
     private readonly ArtefactSnapshot $snapshot,
+    #[Autowire(service: 'graphql_compose_codegen.path_guard')]
     private readonly PathGuard $pathGuard,
     private readonly ModuleHandlerInterface $moduleHandler,
     private readonly ConfigFactoryInterface $configFactory,
