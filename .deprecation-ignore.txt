@@ -1,0 +1,18 @@
+# Simple OAuth, Consumers, Encrypt and their OpenID Connect dependency.
+%^Using @Constraint annotation for plugin with ID Oauth2(?:PrivilegedConsumerField|RedirectUri|ScopeReference) is deprecated %
+%^Using @EntityType annotation for plugin with ID (?:consumer|encryption_profile|oauth2_scope|oauth2_token|oauth2_token_type) is deprecated %
+%^Using @FieldType annotation for plugin with ID oauth2_scope_reference is deprecated %
+%^Using @ScopeProvider annotation for plugin with ID dynamic is deprecated %
+%^Method "OpenIDConnectServer\\Repositories\\IdentityProviderInterface::getUserEntityByIdentifier\(\)" might add .* in implementation "Drupal\\simple_oauth\\OpenIdConnect\\UserIdentityProvider" %
+# Drush 13 and Paragraphs.
+%^Method "Consolidation\\AnnotatedCommand\\State\\SavableState::currentState\(\)" might add .* in implementation "Drush\\Commands\\DrushCommands" %
+%^paragraphs_module_implements_alter without a #\[LegacyModuleImplementsAlter\] attribute is deprecated %
+
+# Webform 6.3 and MCP Sentinel 2.x still use legacy plugin discovery.
+%^Using @EntityReferenceSelection annotation for plugin with ID default:webform is deprecated %
+%^Using @EntityType annotation for plugin with ID (?:mcp_policy_profile|webform|webform_options|webform_submission) is deprecated %
+%^Using @FieldType annotation for plugin with ID webform is deprecated %
+%^The "Drupal\\webform\\Plugin\\Webform(?:ElementManagerInterface|ElementManager|ExporterManager|HandlerManager|VariantManager)::get(?:Sorted|Grouped)Definitions\(\)" method will require %
+%^(?:mcp_sentinel|webform)_requirements without a #\[LegacyRequirementsHook\] attribute is deprecated %
+# The optional Sentinel 2.x adapter logs through Audit Chain 1.14.
+%^Database commit by letting a Transaction object go out of scope is deprecated in drupal:11\.5\.0 %
