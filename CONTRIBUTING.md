@@ -178,10 +178,6 @@ vendor/bin/phpunit -c web/core/phpunit.xml.dist \
   web/modules/contrib/graphql_compose_codegen/tests/src/Unit
 ```
 
-GitHub Actions is the merge gate: phpcs plus PHPUnit on Drupal 11.4
-and the 11 ceiling. Drupal.org GitLab still runs the shared GitLab CI
-template. A green GitHub Tests workflow on the PR is what review waits on.
-
 ---
 
 ## Adding a new field-type mapper plugin
@@ -405,3 +401,13 @@ least one release cycle.
 
 Follow [the changelog workflow](.github/CHANGELOG.md) for independent PR notes
 and lossless release compilation. Existing opt-in entry policy is unchanged.
+
+## Verification across hosts
+
+I use [Drupal.org CI](https://git.drupalcode.org/project/graphql_compose_codegen/-/pipelines)
+for the shared Drupal checks. GitHub adds Tool API compatibility and minimum test counts across Drupal minors.
+
+Compare the full commit IDs before using a result from another host.
+Record any pending or failed checks in the review. After an approved
+merge, mirror the reviewed branch without force and verify that revision
+on Drupal.org before packaging. Review skipped and allowed failures separately.

@@ -15,6 +15,8 @@ concurrency:
   group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Drupal.org runs the standard module suite. GitHub adds
+# Tool API compatibility and minimum test counts across Drupal minors.
 jobs:
   phpunit:
     name: PHPUnit (Drupal ${{ matrix.drupal }}, PHP ${{ matrix.php }}, Tool ${{ matrix.tool }})
@@ -247,27 +249,3 @@ jobs:
             echo "::error::Collected only ${total} tests, below the floor of ${MIN_TESTS}. A directory was likely dropped, not fixed — a passing run on a partial suite is a false green. Investigate before lowering this floor."
             exit 1
           fi
-
-  phpcs:
-    name: Drupal coding standards
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: module
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          coverage: none
-
-      - name: Install PHPCS + the Drupal standard
-        run: |
-          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
-          composer global require --no-interaction --no-progress \
-            squizlabs/php_codesniffer drupal/coder
-
-      - name: phpcs (Drupal, DrupalPractice)
-        working-directory: module
-        run: |
-          ~/.composer/vendor/bin/phpcs --standard=phpcs.xml.dist
