@@ -293,7 +293,7 @@ final class CodegenCommands extends DrushCommands {
     }
 
     if ($bad === 0) {
-      $this->logger()->success('All generated files in sync with the live schema.');
+      $this->logger()->notice('All generated files in sync with the live schema.');
       return self::EXIT_SUCCESS;
     }
     $this->logger()->error(sprintf('%d file(s) out of sync. Run gqcc:generate to refresh.', $bad));
@@ -385,7 +385,7 @@ final class CodegenCommands extends DrushCommands {
         $failed++;
         continue;
       }
-      $this->logger()->success("Written: {$relPath}");
+      $this->logger()->notice("Written: {$relPath}");
       $written++;
     }
 
