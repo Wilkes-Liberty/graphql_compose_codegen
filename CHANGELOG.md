@@ -9,6 +9,20 @@ This project uses Drupal-style version tags (`1.0.0`, `1.0.1`, etc.).
 
 ## [Unreleased]
 
+## [2.0.4] - 2026-12-29
+
+### Changed
+- Removed duplicate checks from GitHub Actions. Drupal.org runs the shared Drupal checks.
+- Drop the deprecated `drush.services.yml` registrar. `CodegenCommands` now uses Drush's AutowireTrait so Drush 13 discovers and instantiates the command class from `src/Drush/Commands/` without a YAML definition. Command names, options, and output are unchanged.
+- The optional MCP submodule supports MCP Sentinel 2.22 or later and 3.x
+  (`>=2.22.0, <4.0.0`), and CI tests both. The tools
+  are unchanged. CI installs
+  `drupal/core` in place of `drupal/core-recommended`, which pins a
+  `masterminds/html5` version that Composer blocks over security advisories.
+
+### Fixed
+- Use standard notice logging for successful generation and validation in Drush 13.
+
 ## [2.0.3] - 2026-12-22
 
 ### Changed
