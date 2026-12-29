@@ -33,7 +33,7 @@ variables:
   _PHPUNIT_EXTRA_DEPENDENCIES: >-
     drupal/paragraphs:^1.15
     drupal/webform:^6.3
-    drupal/mcp_sentinel:^2.22.0
+    drupal/mcp_sentinel:^3.0
     drupal/tool:^1.0.0-beta9
 
   # This module declares `^11.4`. The default phpunit job runs against

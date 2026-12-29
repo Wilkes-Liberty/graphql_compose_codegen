@@ -6,6 +6,7 @@ namespace Drupal\Tests\graphql_compose_codegen_mcp\Kernel;
 
 use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\graphql_compose_codegen_mcp\Traits\McpPrincipalTestTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\graphql_compose_codegen\Service\SchemaPreview;
 use Drupal\mcp_sentinel\Tool\ConfigScopeToolInterface;
@@ -26,6 +27,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[RunTestsInSeparateProcesses]
 final class SchemaToolsKernelTest extends KernelTestBase {
 
+  use McpPrincipalTestTrait;
   use UserCreationTrait;
 
   /**
@@ -76,6 +78,7 @@ final class SchemaToolsKernelTest extends KernelTestBase {
       ->set('allow_config_read', TRUE)->save();
     NodeType::create(['type' => 'demo', 'name' => 'Demo'])->save();
     $this->setUpCurrentUser(['roles' => ['mcp_api']]);
+    $this->setUpMcpPrincipal();
   }
 
   /**
@@ -102,6 +105,27 @@ final class SchemaToolsKernelTest extends KernelTestBase {
       $tool->execute();
       self::assertFalse($tool->getResultStatus());
       self::assertEmpty($tool->getResult()->getContextValues());
+    }
+  }
+
+  /**
+   * MCP Sentinel 3 refuses a tool when the caller is not verified.
+   *
+   * The account, permissions and inputs are ones the other tests succeed
+   * with. Only the principal is missing.
+   */
+  public function testUnverifiedPrincipalIsRefused(): void {
+    if (!$this->sentinelRequiresPrincipal()) {
+      $this->markTestSkipped('MCP Sentinel 2 does not require a principal.');
+    }
+    $this->dropMcpPrincipal();
+    foreach (['inspect', 'diff', 'preview'] as $id) {
+      $tool = $this->tool($id);
+      $tool->setInputValue('bundles', ['demo']);
+      self::assertTrue($tool->access(), $id);
+      $tool->execute();
+      self::assertFalse($tool->getResultStatus(), $id);
+      self::assertEmpty($tool->getResult()->getContextValues(), $id);
     }
   }
 
