@@ -2,7 +2,7 @@
 
 This optional module exposes Codegen through Tool API. The base Codegen module
 continues to work without Sentinel or Tool API. Install MCP Sentinel 2.22.0 or
-later, then enable `graphql_compose_codegen_mcp`.
+later, including 3.x, then enable `graphql_compose_codegen_mcp`.
 
 ## Contract
 
@@ -34,6 +34,8 @@ readiness, audit wiring, IP restrictions, rate budget, and DLP checks apply.
 Discovery evaluates the same source policy without fabricated tool inputs.
 Direct PHP execution repeats the access check. Anonymous execution is refused.
 A content-tier token that holds only `mcp_read` is the wrong scope.
+MCP Sentinel 3 also refuses a call without a verified caller: the access token
+must name an issuer, subject, client and tenant.
 
 If a policy denies any configuration dependency family (`graphql_compose*`,
 `field.field.*`, `field.storage.*`, `node.type.*`, or
