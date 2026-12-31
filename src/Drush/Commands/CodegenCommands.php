@@ -23,6 +23,14 @@ final class CodegenCommands extends DrushCommands {
   use AutowireTrait;
 
   /**
+   * Drush-only suffix for PathGuard's outside-project rejection.
+   *
+   * PathGuard is shared with the settings form, which cannot pass
+   * --allow-external. Commands append this after validate() fails.
+   */
+  private const ALLOW_EXTERNAL_HINT = ' Pass --allow-external if this is intentional.';
+
+  /**
    * Constructs a CodegenCommands instance.
    *
    * Custom services are registered by id, not FQCN, so type-hint-only
@@ -165,13 +173,10 @@ final class CodegenCommands extends DrushCommands {
       $cfg = $this->configFactory->get('graphql_compose_codegen.settings');
       $outputDir = rtrim((string) ($cfg->get('output_dir') ?? ''), '/');
     }
-    if ($outputDir && !str_starts_with($outputDir, '/')) {
-      $outputDir = DRUPAL_ROOT . '/' . $outputDir;
-    }
 
     // Validate the output directory BEFORE any other work — defense in depth.
     if ($outputDir) {
-      $this->pathGuard->validate($outputDir, $allowExternal);
+      $outputDir = $this->resolveOutputDir($outputDir, $allowExternal);
     }
 
     $bundleInfo = $this->inspector->getBundlesFor('node', $only);
@@ -277,10 +282,10 @@ final class CodegenCommands extends DrushCommands {
       $this->logger()->error('--output-dir is required for gqcc:validate.');
       return self::EXIT_FAILURE;
     }
-    if (!str_starts_with($outputDir, '/')) {
-      $outputDir = DRUPAL_ROOT . '/' . $outputDir;
-    }
-    $this->pathGuard->validate($outputDir, (bool) $options['allow-external']);
+    $outputDir = $this->resolveOutputDir(
+      $outputDir,
+      (bool) $options['allow-external'],
+    );
 
     $only = $this->parseList((string) ($options['bundles'] ?? ''));
     $skip = $this->parseList((string) ($options['skip-fields'] ?? ''));
@@ -309,6 +314,42 @@ final class CodegenCommands extends DrushCommands {
     }
     $this->logger()->error(sprintf('%d file(s) out of sync. Run gqcc:generate to refresh.', $bad));
     return self::EXIT_FAILURE;
+  }
+
+  /**
+   * Validates $outputDir and returns PathGuard's absolute write path.
+   *
+   * PathGuard messages are shared with the settings form, so they must
+   * not name --allow-external. Append that Drush-only hint when the
+   * path sits outside the project root.
+   *
+   * @param string $outputDir
+   *   Absolute or relative path. Relative values resolve against the
+   *   Drupal root injected into PathGuard.
+   * @param bool $allowExternal
+   *   Whether paths outside the project root are permitted.
+   *
+   * @return string
+   *   Absolute path callers should write under.
+   *
+   * @throws \InvalidArgumentException
+   *   When the path is not a safe write location.
+   */
+  private function resolveOutputDir(string $outputDir, bool $allowExternal): string {
+    try {
+      return $this->pathGuard->validate($outputDir, $allowExternal);
+    }
+    catch (\InvalidArgumentException $exception) {
+      $message = $exception->getMessage();
+      if (str_contains($message, 'is outside the project root')) {
+        throw new \InvalidArgumentException(
+          $message . self::ALLOW_EXTERNAL_HINT,
+          0,
+          $exception,
+        );
+      }
+      throw $exception;
+    }
   }
 
   /**

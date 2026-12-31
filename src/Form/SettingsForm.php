@@ -149,21 +149,15 @@ final class SettingsForm extends ConfigFormBase {
       try {
         // No allow-external checkbox on this form. A saved default must
         // pass the same guard Drush uses without that flag, or generate
-        // only fails later when the command reads config.
+        // only fails later when the command reads config. PathGuard
+        // messages are CLI-agnostic; Drush appends the flag hint itself.
         $this->pathGuard->validate($outputDir);
       }
       catch (\InvalidArgumentException $exception) {
-        // PathGuard's outside-root text mentions --allow-external, which
-        // operators cannot pass here. Strip that Drush-only hint.
-        $reason = str_replace(
-          ' Pass --allow-external if this is intentional.',
-          '',
-          $exception->getMessage(),
-        );
         $form_state->setErrorByName(
           'output_dir',
           $this->t('Default output directory is not a safe write path: @reason', [
-            '@reason' => $reason,
+            '@reason' => $exception->getMessage(),
           ]),
         );
       }

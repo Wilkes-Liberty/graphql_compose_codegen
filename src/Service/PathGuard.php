@@ -28,7 +28,11 @@ final class PathGuard {
   ) {}
 
   /**
-   * Throws InvalidArgumentException if the path is not safe to write into.
+   * Validates that the path is a safe write location.
+   *
+   * Messages are CLI-agnostic: this service is shared with the settings
+   * form, which cannot pass `--allow-external`. Drush commands append
+   * that flag hint after validate() fails.
    *
    * @param string $outputDir
    *   Absolute or relative path. Relative paths are resolved against
@@ -36,8 +40,17 @@ final class PathGuard {
    * @param bool $allowExternal
    *   When TRUE, paths outside the project root (Drupal root's parent) are
    *   permitted. Dangerous roots and `..` traversal remain rejected.
+   *
+   * @return string
+   *   Absolute path after resolving a relative value against the Drupal
+   *   root. Callers write here; the realpath used for safety checks is
+   *   not returned, so a symlink output-dir keeps its given path.
+   *
+   * @throws \InvalidArgumentException
+   *   When the path is empty, contains `..`, is a dangerous filesystem
+   *   root, or sits outside the project root without $allowExternal.
    */
-  public function validate(string $outputDir, bool $allowExternal = FALSE): void {
+  public function validate(string $outputDir, bool $allowExternal = FALSE): string {
     if ($outputDir === '') {
       throw new \InvalidArgumentException('Output directory is empty.');
     }
@@ -72,16 +85,17 @@ final class PathGuard {
     }
 
     if ($allowExternal) {
-      return;
+      return $absolute;
     }
 
     $projectRoot = realpath($this->drupalRoot . '/..') ?: dirname($this->drupalRoot);
     if (!str_starts_with($resolved . '/', $projectRoot . '/')) {
       throw new \InvalidArgumentException(
-        "Output directory '{$resolved}' is outside the project root '{$projectRoot}'. "
-        . "Pass --allow-external if this is intentional."
+        "Output directory '{$resolved}' is outside the project root '{$projectRoot}'.",
       );
     }
+
+    return $absolute;
   }
 
   /**

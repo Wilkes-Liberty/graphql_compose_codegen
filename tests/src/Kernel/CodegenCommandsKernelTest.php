@@ -349,6 +349,67 @@ final class CodegenCommandsKernelTest extends KernelTestBase {
   }
 
   /**
+   * Generate without --allow-external names the flag for an outside path.
+   */
+  public function testGenerateOutsideProjectNamesAllowExternalFlag(): void {
+    $this->assertOutsideProjectNamesFlag('generate');
+  }
+
+  /**
+   * Validate without --allow-external names the flag for an outside path.
+   */
+  public function testValidateOutsideProjectNamesAllowExternalFlag(): void {
+    $this->assertOutsideProjectNamesFlag('validate');
+  }
+
+  /**
+   * Relative --output-dir is resolved against Drupal root, not CWD.
+   *
+   * PathGuard returns the absolute write path so generate() no longer
+   * prepends DRUPAL_ROOT itself.
+   */
+  public function testGenerateResolvesRelativeOutputDir(): void {
+    $siteDir = $this->siteDirectory;
+    $drupalRoot = rtrim((string) $this->container->getParameter('app.root'), '/');
+    if (str_starts_with($siteDir, '/')) {
+      $prefix = $drupalRoot . '/';
+      if (!str_starts_with($siteDir, $prefix)) {
+        self::markTestSkipped('Site directory is not under Drupal root.');
+      }
+      $siteDir = substr($siteDir, strlen($prefix));
+    }
+
+    $relative = rtrim($siteDir, '/') . '/gqcc-relative-ui';
+    $result = $this->runGenerate($relative);
+    self::assertSame(CodegenCommands::EXIT_SUCCESS, $result['status']);
+    self::assertDirectoryExists($drupalRoot . '/' . $relative . '/generated');
+  }
+
+  /**
+   * Other PathGuard denials must not grow a Drush-only flag hint.
+   *
+   * --allow-external does not make `..` legal. Appending the hint on
+   * every guard failure would lie to operators.
+   */
+  public function testGenerateDotDotDoesNotNameAllowExternal(): void {
+    try {
+      $this->commands(new BufferedOutput(), new RecordingDrushLogger())
+        ->generate($this->unsafeOutputOptions('..'));
+      self::fail('Expected InvalidArgumentException.');
+    }
+    catch (\InvalidArgumentException $exception) {
+      self::assertStringContainsString(
+        "must not contain '..' segments",
+        $exception->getMessage(),
+      );
+      self::assertStringNotContainsString(
+        '--allow-external',
+        $exception->getMessage(),
+      );
+    }
+  }
+
+  /**
    * Matching disk with no leftovers must still succeed.
    */
   public function testValidateSucceedsWhenDiskMatches(): void {
@@ -474,6 +535,58 @@ final class CodegenCommandsKernelTest extends KernelTestBase {
       self::fail("Could not create {$dir}");
     }
     self::assertNotFalse(file_put_contents($absolute, $contents));
+  }
+
+  /**
+   * Generate or validate must name --allow-external for an outside path.
+   *
+   * @param string $method
+   *   Command method: generate or validate.
+   */
+  private function assertOutsideProjectNamesFlag(string $method): void {
+    $outside = sys_get_temp_dir() . '/gqcc-outside-' . bin2hex(random_bytes(4));
+    mkdir($outside, 0700);
+    try {
+      $commands = $this->commands(new BufferedOutput(), new RecordingDrushLogger());
+      $options = $this->unsafeOutputOptions($outside);
+      match ($method) {
+        'generate' => $commands->generate($options),
+        'validate' => $commands->validate($options),
+        default => self::fail("Unknown command method {$method}."),
+      };
+      self::fail("Expected InvalidArgumentException from {$method}().");
+    }
+    catch (\InvalidArgumentException $exception) {
+      $message = $exception->getMessage();
+      self::assertStringContainsString('is outside the project root', $message);
+      self::assertStringContainsString(
+        'Pass --allow-external if this is intentional.',
+        $message,
+      );
+    }
+    finally {
+      rmdir($outside);
+    }
+  }
+
+  /**
+   * Options for a PathGuard-denied generate() or validate() call.
+   *
+   * @param string $outputDir
+   *   Unsafe output directory.
+   *
+   * @return array<string, mixed>
+   *   Command options with allow-external off.
+   */
+  private function unsafeOutputOptions(string $outputDir): array {
+    return [
+      'bundles' => 'demo',
+      'output-dir' => $outputDir,
+      'overwrite' => FALSE,
+      'skip-fields' => '',
+      'dry-run' => FALSE,
+      'allow-external' => FALSE,
+    ];
   }
 
   /**
