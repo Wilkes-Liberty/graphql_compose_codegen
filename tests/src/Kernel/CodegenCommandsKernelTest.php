@@ -499,7 +499,7 @@ final class CodegenCommandsKernelTest extends KernelTestBase {
    *   Whether to pass --overwrite.
    *
    * @return array{status: int, output: string, logs: string}
-   *   Exit code, captured writeln() output, and logger success/error text.
+   *   Exit code, captured writeln() output, and logger notice/error text.
    */
   private function runGenerate(string $outputDir, bool $overwrite = FALSE): array {
     $output = new BufferedOutput();
@@ -530,7 +530,7 @@ final class CodegenCommandsKernelTest extends KernelTestBase {
    *   Next.js project root (artefacts live in {outputDir}/generated).
    *
    * @return array{status: int, output: string, logs: string}
-   *   Exit code, captured writeln() output, and logger success/error text.
+   *   Exit code, captured writeln() output, and logger notice/error text.
    */
   private function runValidate(string $outputDir): array {
     $output = new BufferedOutput();
@@ -558,7 +558,7 @@ final class CodegenCommandsKernelTest extends KernelTestBase {
    * @param \Symfony\Component\Console\Output\BufferedOutput $output
    *   Capture for writeln() banners.
    * @param \Drupal\Tests\graphql_compose_codegen\Kernel\RecordingDrushLogger $logger
-   *   Capture for logger success/warning/error lines.
+   *   Capture for logger notice/warning/error lines.
    *
    * @return \Drupal\graphql_compose_codegen\Drush\Commands\CodegenCommands
    *   Command object ready for generate() or validate().
