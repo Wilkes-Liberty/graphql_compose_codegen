@@ -157,13 +157,20 @@ final class SettingsFormKernelTest extends KernelTestBase {
 
   /**
    * An absolute path outside the project must not write config.
+   *
+   * PathGuard no longer names --allow-external. The form must show that
+   * CLI-agnostic text, not a Drush flag operators cannot pass.
    */
   public function testOutsideProjectOutputDirIsRejected(): void {
     $drupalRoot = (string) $this->container->getParameter('app.root');
     $projectRoot = realpath($drupalRoot . '/..') ?: dirname($drupalRoot);
     // Sibling of the project root cannot pass PathGuard without
     // --allow-external, and this form does not offer that flag.
-    $this->assertOutputDirRejected(dirname($projectRoot) . '/gqcc-outside-other-app');
+    $outside = dirname($projectRoot) . '/gqcc-outside-other-app';
+    $form_state = $this->assertOutputDirRejected($outside);
+    $reason = (string) $form_state->getErrors()['output_dir'];
+    self::assertStringContainsString('outside the project root', $reason);
+    self::assertStringNotContainsString('--allow-external', $reason);
   }
 
   /**
@@ -174,8 +181,11 @@ final class SettingsFormKernelTest extends KernelTestBase {
    *
    * @param string $outputDir
    *   A PathGuard-illegal output directory value.
+   *
+   * @return \Drupal\Core\Form\FormStateInterface
+   *   The form state after the rejected submit.
    */
-  private function assertOutputDirRejected(string $outputDir): void {
+  private function assertOutputDirRejected(string $outputDir): FormStateInterface {
     $form_state = $this->submitSettings($this->settingsForm(), [
       'base_ts_type' => 'SharedFields',
       'base_type_fields' => "title\npath",
@@ -190,6 +200,8 @@ final class SettingsFormKernelTest extends KernelTestBase {
     self::assertSame('NodeCommonFields', $config->get('base_ts_type'));
     self::assertSame(['title', 'path', 'body'], $config->get('base_type_fields'));
     self::assertSame('', $config->get('output_dir'));
+
+    return $form_state;
   }
 
   /**

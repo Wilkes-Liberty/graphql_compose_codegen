@@ -55,8 +55,21 @@ final class PathGuardTest extends TestCase {
    * Tests that a path inside the project root is allowed.
    */
   public function testAllowsPathInsideProjectRoot(): void {
-    $this->guard()->validate($this->tmpRoot . '/ui');
-    $this->expectNotToPerformAssertions();
+    $path = $this->tmpRoot . '/ui';
+    self::assertSame($path, $this->guard()->validate($path));
+  }
+
+  /**
+   * Relative paths resolve against the injected Drupal root.
+   *
+   * Commands used to prepend DRUPAL_ROOT before calling PathGuard.
+   * The guard now returns that absolute write path itself.
+   */
+  public function testRelativePathResolvesAgainstDrupalRoot(): void {
+    self::assertSame(
+      $this->tmpRoot . '/web/ui',
+      $this->guard()->validate('ui'),
+    );
   }
 
   /**
@@ -85,6 +98,9 @@ final class PathGuardTest extends TestCase {
 
   /**
    * Tests that arbitrary paths outside the project root are rejected.
+   *
+   * The message must stay CLI-agnostic: Drush appends --allow-external,
+   * the settings form must not have to strip it.
    */
   public function testRejectsArbitraryPathOutsideProjectRoot(): void {
     // Create a directory that is NOT in ALWAYS_REJECT and NOT under the
@@ -92,8 +108,13 @@ final class PathGuardTest extends TestCase {
     $external = sys_get_temp_dir() . '/gqcc-outside-' . bin2hex(random_bytes(4));
     mkdir($external . '/leaf', 0700, TRUE);
     try {
-      $this->expectException(\InvalidArgumentException::class);
       $this->guard()->validate($external . '/leaf');
+      self::fail('Expected InvalidArgumentException.');
+    }
+    catch (\InvalidArgumentException $exception) {
+      $message = $exception->getMessage();
+      self::assertStringContainsString('is outside the project root', $message);
+      self::assertStringNotContainsString('--allow-external', $message);
     }
     finally {
       exec('rm -rf ' . escapeshellarg($external));
@@ -107,8 +128,10 @@ final class PathGuardTest extends TestCase {
     $external = sys_get_temp_dir() . '/gqcc-external-' . bin2hex(random_bytes(4));
     mkdir($external, 0700);
     try {
-      $this->guard()->validate($external, allowExternal: TRUE);
-      $this->expectNotToPerformAssertions();
+      self::assertSame(
+        $external,
+        $this->guard()->validate($external, allowExternal: TRUE),
+      );
     }
     finally {
       rmdir($external);
