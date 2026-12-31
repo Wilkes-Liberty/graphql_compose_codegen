@@ -98,16 +98,12 @@ From the module root. `phpcs.xml.dist` is the source of truth (`Drupal` +
 `DrupalPractice`, the file list, and the `yml` extension). Passing
 `--standard=Drupal,DrupalPractice` and a path list skips that config.
 
-GitHub Actions installs `squizlabs/php_codesniffer` and `drupal/coder`
-globally and runs:
+Drupal.org GitLab CI runs phpcs against that file as part of the shared
+Drupal checks. GitHub Actions does not; it adds Tool API compatibility
+and minimum test counts. See Verification across hosts.
 
-```bash
-~/.composer/vendor/bin/phpcs --standard=phpcs.xml.dist
-```
-
-Those packages are not in `require-dev`. `./vendor/bin/phpcs` only exists
-after you install coder locally (same global install as CI, or
-`composer require --dev drupal/coder`). Then:
+Coder is not in `require-dev`. `./vendor/bin/phpcs` only exists after you
+install it locally (`composer require --dev drupal/coder`). Then:
 
 ```bash
 ./vendor/bin/phpcs --standard=phpcs.xml.dist
