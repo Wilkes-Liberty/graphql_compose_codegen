@@ -1,12 +1,12 @@
 name: Tests
 
-# Runs the PHPUnit suite on every PR and on push to 1.x.
+# Runs the PHPUnit suite on every PR and on pushes to 2.x and 1.x.
 #
 # Unit + Kernel are the blocking gate. Functional tests need a webserver and
 # are not run here; that is a deliberate first step, not an oversight.
 on:
   pull_request: { branches: ['**'] }
-  push: { branches: ['1.x'] }
+  push: { branches: ['2.x', '1.x'] }
 
 permissions:
   contents: read
