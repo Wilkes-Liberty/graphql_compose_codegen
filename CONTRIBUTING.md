@@ -4,9 +4,10 @@ Thanks for your interest. This module is maintained by a single developer
 ([Jeremy Cerda](https://www.drupal.org/u/jmcerda)), so response times will vary. Bug reports, feature requests,
 test coverage, and new field-type mapper plugins are all welcome.
 
-If you're new to contributing on drupal.org, the
-[Using GitLab to contribute to Drupal](https://www.drupal.org/docs/develop/git/using-gitlab-to-contribute-to-drupal)
-guide is the canonical reference for the workflow described below.
+Development and pull requests use
+[GitHub](https://github.com/Wilkes-Liberty/graphql_compose_codegen).
+[Drupal.org](https://www.drupal.org/project/graphql_compose_codegen)
+hosts the issue queue, distribution mirror and releases.
 
 ---
 
@@ -22,53 +23,25 @@ Before filing a new issue:
 - Search the queue (open + closed) for duplicates.
 - Pick the right issue type: **Bug report**, **Feature request**, **Task**, or
   **Support request**.
-- Set **Version** to `1.x-dev` unless the bug is tied to a specific tagged
-  release.
+- Select the affected release. For an unreleased change, include the
+  branch and commit ID in the report.
 - For bugs, provide a minimal reproduction: the relevant `graphql_compose`
   schema configuration, the bundle / field setup, the command you ran, and
   the full output (or the diff between expected and actual output).
 
 ---
 
-## Merge request workflow
+## Pull requests
 
-Drupal.org uses GitLab-hosted merge requests. The flow is the same as Drupal
-core's:
+1. Find or file the Drupal.org issue for module behavior. Use GitHub issues
+   for GitHub workflow problems.
+2. Create a topic branch from `2.x` in your fork.
+3. Run the checks below and open a pull request against `2.x` on GitHub.
+   Include the issue number, what changed and how you tested it.
+4. Update the Drupal.org issue with the results of the review.
 
-1. **File or claim an issue** first. MRs without a linked issue are rarely
-   reviewed.
-2. **Click "Create issue fork"** on the issue page. Drupal.org GitLab creates
-   a personal fork and an `issue/graphql_compose_codegen-<issue_number>`
-   branch for you automatically.
-3. **Push your commits** to that branch (locally or via the GitLab Web IDE).
-   Target the project's `1.x` branch.
-4. **Open a merge request** from your issue branch into
-   `graphql_compose_codegen:1.x`. The MR title format is:
-
-   ```
-   Issue #<number>: <Short description>
-   ```
-
-5. **Set the issue status to "Needs review"** once your MR is ready.
-
-For tiny patches (typo fixes, doc corrections), a direct MR without lengthy
-issue discussion is fine — just make sure an issue exists so the MR has
-somewhere to thread.
-
----
-
-## Branch conventions
-
-| Branch | Purpose |
-|---|---|
-| `1.x` | Current working trunk. All development targets this branch. |
-
-There is no `master` or `main` branch on origin — this matches the convention
-of every active Drupal contrib project (graphql_compose, paragraphs, webform,
-token all use `MAJOR.MINOR.x` as the default branch). When a `2.x` line
-opens (breaking changes, new Drupal major support), a new branch will be
-created from the tip of `1.x`; backports to `1.x` will be accepted on a
-case-by-case basis.
+The old `1.x` tip already includes 2.x code. Confirm the intended base with
+a maintainer before starting a backport.
 
 ---
 
@@ -231,13 +204,13 @@ At minimum, add a Kernel test that:
 
 See `tests/src/Kernel/SchemaInspectorKernelTest.php` for the pattern.
 
-### Checklist before opening the MR
+### Checklist before opening the pull request
 
 - [ ] Plugin class is `final` and uses strict types.
 - [ ] Plugin uses the `#[FieldTypeMapper]` attribute, not annotations.
 - [ ] Kernel test covers the happy path.
 - [ ] phpcs passes.
-- [ ] MR description explains which Drupal field type(s) this covers and
+- [ ] Pull request description explains which Drupal field type(s) this covers and
       links to any relevant module pages (e.g. the contrib module that
       provides the field type).
 
@@ -245,46 +218,22 @@ See `tests/src/Kernel/SchemaInspectorKernelTest.php` for the pattern.
 
 ## Commit messages
 
-Inside an MR branch, use whatever commit style you find comfortable —
-Conventional Commits, plain prose, whatever. The maintainer will squash MR
-commits at merge time into a single Drupal-style commit:
+Include the issue number and a short summary of the change in your commit
+message. Keep unrelated changes in separate pull requests.
 
-```
-Issue #<number> by <user1>, <user2>: <Short summary.>
-```
+## Maintainer workflow
 
-This is the standard format Drupal core and most contrib projects use, and
-it's what shows up in the merged history on `1.x`.
+Review and merge changes on GitHub. Mirror the approved `2.x` commit to
+Drupal.org only when the update is a fast-forward. Compare the two commit
+IDs and check the pipeline for that revision before preparing a release.
 
-If your MR has multiple distinct logical changes that should land as separate
-commits, mention that in the MR description and the maintainer will preserve
-the structure.
-
----
-
-## Release process (for reference)
-
-Releases are tagged from `1.x` and pushed to origin. The maintainer handles
-this; contributors don't need to. Documenting it here for transparency:
-
-```bash
-# 1. Confirm we're on a clean 1.x at the tip.
-git checkout 1.x
-git pull origin 1.x
-
-# 2. Tag (annotated).
-git tag -a 1.0.0-alpha3 -m "Brief description of the release"
-
-# 3. Push the tag.
-git push origin 1.0.0-alpha3
+```sh
+git ls-remote https://github.com/Wilkes-Liberty/graphql_compose_codegen.git refs/heads/2.x
+git ls-remote https://git.drupalcode.org/project/graphql_compose_codegen.git refs/heads/2.x
 ```
 
-Then create the release node on drupal.org at
-`/project/graphql_compose_codegen/releases` → Add new release → select Tag →
-choose the new tag → write release notes → Save. The packager builds the
-tarball within ~30 minutes.
-
----
+If a fix needs to be reverted, submit the revert for review against the
+same branch. Preserve published tags and branch history.
 
 ## Questions
 
@@ -292,106 +241,6 @@ Open an issue in the queue. There's no chat channel yet. The queue is
 checked at least weekly.
 
 ---
-
-## Appendix: Maintainer notes
-
-This section is a reference for the maintainer's own day-to-day workflow.
-Contributors are welcome to read it but don't need to follow it.
-
-### One trunk: `1.x`
-
-All development happens on `1.x`. There is no `master`. The drupal.org
-packager watches `1.x` and auto-rebuilds the `1.x-dev` release within
-~15–30 minutes of every push.
-
-If you want a `master`-style local muscle-memory alias without affecting the
-remote, create a **local-only** branch that tracks `origin/1.x`:
-
-```bash
-git branch master --track origin/1.x
-```
-
-This `master` exists only in the local repo. It fast-forwards on
-`git pull master` and is invisible to drupal.org. Never push it.
-
-### Daily edit-commit-push cycle
-
-```bash
-# Make changes.
-
-# Lint from the module root. Coder is not in require-dev;
-# install it first (see Running phpcs).
-./vendor/bin/phpcs --standard=phpcs.xml.dist
-
-# Test from the Drupal project root (vendor/ + web/). Three
-# invocations, same as GitHub CI — MCP lives outside
-# graphql_compose_codegen/tests, so a single tests/ run misses it.
-SIMPLETEST_DB='sqlite://localhost/:memory:'
-vendor/bin/phpunit -c web/core/phpunit.xml.dist \
-  web/modules/contrib/graphql_compose_codegen/tests/src/Unit
-vendor/bin/phpunit -c web/core/phpunit.xml.dist \
-  web/modules/contrib/graphql_compose_codegen/tests/src/Kernel
-vendor/bin/phpunit -c web/core/phpunit.xml.dist \
-  web/modules/contrib/graphql_compose_codegen/modules/graphql_compose_codegen_mcp/tests/src/Kernel
-
-# Stage specific files (never `git add -A` blindly — secrets risk).
-git add <files>
-git commit -m "feat(generator): brief summary"
-
-# Push.
-git push origin 1.x
-```
-
-After the push, verify the dev release rebuilt by checking the "Last updated"
-timestamp at
-`https://www.drupal.org/project/graphql_compose_codegen/releases/1.x-dev`.
-Allow up to 30 minutes for the packager.
-
-### Tagging a release
-
-```bash
-git checkout 1.x
-git pull origin 1.x
-git tag -a 1.0.0-alphaN -m "Brief description"
-git push origin 1.0.0-alphaN
-```
-
-Then create the release node on drupal.org pointing at the new tag.
-
-### Rolling back
-
-Prefer forward fixes — push a new commit that corrects the problem. Force-push
-to `1.x` only if:
-
-1. A commit contained a secret (API key, credential).
-2. A commit contained AI attribution or other metadata that must be removed.
-
-In either case, coordinate with the drupal.org security team before
-force-pushing a branch that has an associated tagged release.
-
-### Verifying a push reached drupal.org
-
-```bash
-git ls-remote origin 1.x   # tip SHA on remote
-git rev-parse HEAD            # tip SHA locally
-# Should match.
-```
-
-If the dev release timestamp hasn't advanced 45 minutes after a confirmed
-push, post in the `#infrastructure` channel on Drupal Slack.
-
-### Starting a `2.x` line later
-
-When a breaking-change major release is needed:
-
-```bash
-git checkout -b 2.x 1.x
-git push -u origin 2.x
-```
-
-Then update the default branch on drupal.org's GitLab project settings to
-`2.x`. Keep `1.x` open for security and critical bug backports for at
-least one release cycle.
 
 ## Changelog fragments
 
